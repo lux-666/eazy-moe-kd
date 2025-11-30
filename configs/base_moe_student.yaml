@@ -1,0 +1,53 @@
+# MoE Student 模型 (ResNet-18 + MoE Head) 训练配置
+
+# 模型配置
+model:
+  name: moe_resnet18
+  pretrained: false
+  num_classes: 10
+  
+  # MoE Head 配置
+  moe:
+    num_experts: 4          # N: 专家数量
+    top_k: 2                # k: 每次激活的专家数
+    hidden_dim: 256         # 专家 MLP 中间层维度
+    dropout: 0.1
+
+# 数据配置
+data:
+  dataset: cifar10
+  data_dir: ./data
+  batch_size: 128
+  num_workers: 4
+  val_split: 0.1
+
+# 训练配置
+training:
+  epochs: 100
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  
+  scheduler: cosine
+  warmup_epochs: 5
+  min_lr: 0.000001
+  
+  # 负载均衡损失权重 β
+  balance_loss_weight: 0.01
+
+# 数据增强
+augmentation:
+  random_crop: true
+  random_horizontal_flip: true
+  normalize: true
+
+# 保存与日志
+output:
+  checkpoint_dir: ./checkpoints
+  log_dir: ./logs
+  save_freq: 10
+  log_freq: 100
+
+seed: 42
+device: cuda

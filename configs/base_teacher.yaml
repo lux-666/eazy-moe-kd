@@ -1,0 +1,45 @@
+# Teacher 模型 (ResNet-50) 训练配置
+
+# 模型配置
+model:
+  name: resnet50
+  pretrained: true          # 使用 ImageNet 预训练权重
+  num_classes: 10
+
+# 数据配置
+data:
+  dataset: cifar10
+  data_dir: ./data
+  batch_size: 64            # 8GB 显存安全值
+  num_workers: 4
+  val_split: 0.1            # 从训练集划分 10% 作为验证集
+
+# 训练配置
+training:
+  epochs: 50
+  optimizer: sgd
+  lr: 0.01                  # 使用预训练权重时学习率可以小一些
+  momentum: 0.9
+  weight_decay: 0.0005
+  
+  # 学习率调度
+  scheduler: cosine
+  warmup_epochs: 5
+  min_lr: 0.000001
+
+# 数据增强
+augmentation:
+  random_crop: true
+  random_horizontal_flip: true
+  normalize: true
+
+# 保存与日志
+output:
+  checkpoint_dir: ./checkpoints
+  log_dir: ./logs
+  save_freq: 10             # 每 10 个 epoch 保存一次
+  log_freq: 100             # 每 100 个 batch 记录一次
+
+# 其他
+seed: 42
+device: cuda

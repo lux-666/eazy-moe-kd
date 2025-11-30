@@ -1,0 +1,43 @@
+# Dense Student 模型 (ResNet-18) 训练配置
+
+# 模型配置
+model:
+  name: resnet18
+  pretrained: false         # 从头训练
+  num_classes: 10
+
+# 数据配置
+data:
+  dataset: cifar10
+  data_dir: ./data
+  batch_size: 128           # 8GB 显存安全值
+  num_workers: 4
+  val_split: 0.1
+
+# 训练配置
+training:
+  epochs: 100
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  
+  scheduler: cosine
+  warmup_epochs: 5
+  min_lr: 0.000001
+
+# 数据增强
+augmentation:
+  random_crop: true
+  random_horizontal_flip: true
+  normalize: true
+
+# 保存与日志
+output:
+  checkpoint_dir: ./checkpoints
+  log_dir: ./logs
+  save_freq: 10
+  log_freq: 100
+
+seed: 42
+device: cuda

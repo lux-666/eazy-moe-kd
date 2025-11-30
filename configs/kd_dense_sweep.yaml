@@ -1,0 +1,63 @@
+# Dense Student 知识蒸馏训练配置
+
+# 模型配置
+model:
+  student:
+    name: resnet18
+    pretrained: false
+    num_classes: 10
+  teacher:
+    name: resnet50
+    checkpoint: ./checkpoints/teacher_epoch_38_best.pth
+    num_classes: 10
+
+# 数据配置
+data:
+  dataset: cifar10
+  data_dir: ./data
+  batch_size: 128
+  num_workers: 4
+  val_split: 0.1
+
+# 训练配置
+training:
+  epochs: 100
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  weight_decay: 0.0005
+  
+  scheduler: cosine
+  warmup_epochs: 5
+  min_lr: 0.000001
+
+# 知识蒸馏配置
+distillation:
+  # T: 蒸馏温度
+  temperature: 4.0
+  # α: CE 损失权重 (1-α 为 KD 损失权重)
+  alpha: 0.3
+  # λ: 特征蒸馏损失权重
+  lambda_feat: 0.0
+
+# 超参扫描配置 (用于批量实验)
+sweep:
+  alpha_values: [0.1, 0.3, 0.5, 0.7]
+  temperature_values: [2.0, 4.0, 6.0]
+  lambda_feat_values: [0.0, 0.01, 0.05]
+
+# 数据增强
+augmentation:
+  random_crop: true
+  random_horizontal_flip: true
+  normalize: true
+
+# 保存与日志
+output:
+  checkpoint_dir: ./checkpoints
+  log_dir: ./logs
+  save_freq: 10
+  log_freq: 100
+
+seed: 42
+device: cuda
